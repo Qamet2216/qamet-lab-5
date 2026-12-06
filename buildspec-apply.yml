@@ -1,0 +1,25 @@
+version: 0.2
+
+env:
+  variables:
+    TF_IN_AUTOMATION: "true"
+
+phases:
+  install:
+    commands:
+      - echo "Installing Terraform..."
+      - curl -sLo /tmp/terraform.zip https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip
+      - unzip -q /tmp/terraform.zip -d /usr/local/bin/
+      - terraform version
+  pre_build:
+    commands:
+      - echo "Initializing Terraform..."
+      - terraform init -input=false
+  build:
+    commands:
+      - echo "Applying Terraform changes..."
+      - if [ -f tfplan ]; then terraform apply -input=false tfplan; else terraform apply -input=false -auto-approve; fi
+  post_build:
+    commands:
+      - echo "Terraform Apply completed. Outputs:"
+      - terraform output
