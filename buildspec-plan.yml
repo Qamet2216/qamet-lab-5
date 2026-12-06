@@ -1,0 +1,29 @@
+version: 0.2
+
+env:
+  variables:
+    TF_IN_AUTOMATION: "true"
+
+phases:
+  install:
+    commands:
+      - echo "Installing Terraform..."
+      - curl -sLo /tmp/terraform.zip https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip
+      - unzip -q /tmp/terraform.zip -d /usr/local/bin/
+      - terraform version
+  pre_build:
+    commands:
+      - echo "Initializing Terraform and validating configuration..."
+      - terraform init -input=false
+      - terraform validate
+  build:
+    commands:
+      - echo "Running Terraform Plan..."
+      - terraform plan -input=false -out=tfplan
+  post_build:
+    commands:
+      - echo "Terraform Plan completed successfully."
+
+artifacts:
+  files:
+    - "**/*"
